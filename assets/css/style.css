@@ -1,0 +1,507 @@
+/*
+ * assets/css/style.css
+ * Restora's own styles on top of Bootstrap.
+ *
+ * Light / dark mode: all colours are variables. :root has the light values,
+ * [data-bs-theme="dark"] has the dark values (set by assets/js/theme.js).
+ */
+
+/* ===== Font: Montserrat (saved in assets/fonts, free under SIL OFL) ===== */
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts/montserrat.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== Colours ===== */
+
+/* Light mode (default) */
+:root {
+    --page-bg: #faf7f2;      /* page background */
+    --card-bg: #ffffff;      /* cards, panels, menu bar */
+    --card-bg-2: #fbf8f4;    /* boxes inside a panel */
+    --line: #ebe4da;         /* borders */
+    --text: #2b2420;
+    --muted: #7a6e66;        /* grey text */
+    --input-bg: #f3efe9;
+    --error: #c62828;
+
+    --red: #d6372b;          /* logo and red words */
+    --gold: #ffc224;         /* main buttons */
+    --gold-dark: #f0b000;    /* button hover */
+    --on-gold: #1a1a1a;      /* text on gold buttons */
+}
+
+/* Dark mode */
+[data-bs-theme="dark"] {
+    --page-bg: #141414;
+    --card-bg: #1c1c1c;
+    --card-bg-2: #222222;
+    --line: #2e2e2e;
+    --text: #ececec;
+    --muted: #a0a0a0;
+    --input-bg: #262626;
+    --error: #ff8a80;
+
+    --red: #e63b2e;          /* brighter red for dark backgrounds */
+}
+
+/* ===== Whole page ===== */
+
+body {
+    /* Make Bootstrap use our colours */
+    --bs-body-bg: var(--page-bg);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--line);
+    --bs-secondary-color: var(--muted);   /* .text-muted */
+
+    --bs-body-font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+
+    background-color: var(--page-bg);
+    color: var(--text);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* Rounded buttons */
+.btn {
+    border-radius: 50px;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Main gold button */
+.btn-brand {
+    background-color: var(--gold);
+    border-color: var(--gold);
+    color: var(--on-gold);
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 194, 36, 0.3);
+}
+.btn-brand:hover,
+.btn-brand:focus {
+    background-color: var(--gold-dark);
+    border-color: var(--gold-dark);
+    color: var(--on-gold);
+}
+
+/* Form boxes */
+.form-control,
+.form-select {
+    background-color: var(--input-bg);
+    border-color: var(--line);
+    color: var(--text);
+    border-radius: 10px;
+}
+.form-control::placeholder {
+    color: var(--muted);
+}
+/* Gold focus instead of Bootstrap blue */
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--card-bg);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(255, 194, 36, 0.25);
+    color: var(--text);
+}
+
+/* ===== Light / dark button (includes/theme_toggle.php) ===== */
+
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background-color: var(--card-bg);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.theme-toggle:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+}
+
+/* Light mode shows the moon, dark mode shows the sun */
+.theme-toggle .icon-sun {
+    display: none;
+}
+[data-bs-theme="dark"] .theme-toggle .icon-sun {
+    display: inline;
+}
+[data-bs-theme="dark"] .theme-toggle .icon-moon {
+    display: none;
+}
+
+/* Top-right corner on the login and register pages */
+.theme-toggle-floating {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+}
+
+/* ===== Login and register pages ===== */
+
+/*
+ * Photo on the left: login-bg-light.jpg in light mode, login-bg.jpg in dark mode.
+ * Photos from Pexels (free license):
+ *   Light: Pavel Danilyuk  https://www.pexels.com/photo/restaurant-simple-table-setting-photo-6443533/
+ *   Dark:  Jonathan Borba  https://www.pexels.com/photo/table-setting-in-dark-interior-28059305/
+ */
+.login-photo {
+    position: relative;
+    background-color: #e9e4dc;
+    background-image: url("../images/login-bg-light.jpg");
+    background-size: cover;
+    background-position: center bottom;   /* the table is at the bottom of this photo */
+    background-repeat: no-repeat;
+}
+
+[data-bs-theme="dark"] .login-photo {
+    background-color: #2b2420;
+    background-image: url("../images/login-bg.jpg");
+    background-position: center;
+}
+
+/* Layer over the photo: none in light mode, slightly dark in dark mode */
+.login-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+}
+[data-bs-theme="dark"] .login-photo::before {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Right side: the form */
+.login-panel {
+    background-color: var(--page-bg);
+}
+
+.login-box {
+    width: 100%;
+    max-width: 450px;
+}
+
+/* Logo */
+.login-logo {
+    line-height: 1;
+}
+.login-logo-main {
+    display: block;
+    color: var(--red);
+    font-weight: 800;
+    font-size: 2.6rem;
+    letter-spacing: -1px;
+}
+.login-logo-sub {
+    display: block;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-top: 4px;
+}
+
+/* Heading */
+.login-title {
+    font-weight: 700;
+    font-size: 2.1rem;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+
+/* Red-to-orange colour on the highlighted words */
+.login-title span {
+    color: var(--red);
+    background-image: linear-gradient(90deg, var(--red), #f08a24);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.login-subtitle {
+    color: var(--muted);
+}
+
+/* Form */
+.login-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.login-required {
+    margin-left: 2px;
+}
+
+/* Rounded input boxes */
+.login-input {
+    border: 2px solid transparent;
+    border-radius: 50px;
+    padding: 13px 22px;
+    font-size: 1rem;
+}
+
+.login-input.is-invalid {
+    border-color: var(--red);
+}
+
+.login-panel .invalid-feedback {
+    color: var(--error);
+    padding-left: 22px;
+}
+
+/* Show/Hide button inside the password box */
+.password-wrap {
+    position: relative;
+}
+.password-wrap .login-input {
+    padding-right: 84px;         /* room for the button */
+}
+.password-toggle {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    border-radius: 50px;
+}
+.password-toggle:hover {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+/* Big gold button (Log in / Create account) */
+.btn-login {
+    background-color: var(--gold);
+    color: var(--on-gold);
+    border: none;
+    padding: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 16px rgba(255, 194, 36, 0.35);
+}
+.btn-login:hover,
+.btn-login:focus {
+    background-color: var(--gold-dark);
+    color: var(--on-gold);
+}
+
+.login-link {
+    color: var(--red);
+    font-weight: 600;
+}
+.login-link:hover {
+    color: var(--red);
+    opacity: 0.8;
+}
+
+/* Register: account type choices */
+.role-choice {
+    padding: 10px 8px;
+    line-height: 1.3;
+    text-align: center;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background-color: var(--card-bg);
+    color: var(--text);
+}
+.role-choice:hover {
+    border-color: var(--gold);
+    color: var(--text);
+}
+/* Selected choice */
+.btn-check:checked + .role-choice {
+    background-color: var(--gold);
+    border-color: var(--gold);
+    color: var(--on-gold);
+}
+
+/* Demo accounts box */
+.demo-box {
+    background-color: var(--card-bg);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+}
+.demo-note {
+    color: var(--muted);
+    font-weight: normal;
+}
+
+.login-footer {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* ===== Pages after login ===== */
+
+/* Menu bar */
+.app-navbar {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--line);
+}
+
+.app-logo,
+.app-logo:hover {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+/* Menu links (gold line under the current page) */
+.app-navbar .nav-link {
+    color: var(--muted);
+    font-weight: 500;
+}
+.app-navbar .nav-link:hover {
+    color: var(--text);
+}
+.app-navbar .nav-link.active {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom: 2px solid var(--gold);
+}
+
+/* Role badge next to the user name */
+.role-badge {
+    font-weight: 500;
+}
+.role-customer { background-color: #e6f0ea; color: #23623a; }
+.role-manager  { background-color: #fdf0d2; color: #8a5a00; }
+.role-admin    { background-color: #e7ecf6; color: #2c4a7d; }
+
+[data-bs-theme="dark"] .role-customer { background-color: rgba(76, 175, 110, 0.18); color: #7fd49b; }
+[data-bs-theme="dark"] .role-manager  { background-color: rgba(255, 194, 36, 0.18); color: #ffd36b; }
+[data-bs-theme="dark"] .role-admin    { background-color: rgba(110, 150, 230, 0.18); color: #a9c1f5; }
+
+.page-title {
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: -0.5px;
+}
+
+/* Dashboard banner: photo with a fade so the text stays readable */
+.page-hero {
+    background-image:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.4) 100%),
+        url("../images/login-bg-light.jpg");
+    background-size: cover;
+    background-position: center 85%;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px 28px;
+    color: var(--text);
+}
+.page-hero-hello {
+    color: #a06a00;
+    font-weight: 500;
+}
+
+[data-bs-theme="dark"] .page-hero {
+    background-image:
+        linear-gradient(90deg, rgba(20, 20, 20, 0.92) 0%, rgba(20, 20, 20, 0.5) 100%),
+        url("../images/login-bg.jpg");
+    background-position: center 60%;
+    color: #fff;
+}
+[data-bs-theme="dark"] .page-hero-hello {
+    color: var(--gold);
+}
+
+/* Number cards */
+.stat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    height: 100%;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.stat-label {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 0.95rem;
+}
+/* Work waiting */
+.stat-card-alert {
+    border-left: 4px solid var(--gold);
+}
+
+/* Panels */
+.panel {
+    background-color: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+}
+.panel-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+/* Tables use the panel's background */
+.table {
+    --bs-table-bg: transparent;
+}
+.table thead th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Customer: restaurant cards */
+.restaurant-card {
+    background-color: var(--card-bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    height: 100%;
+    transition: border-color 0.2s;
+}
+.restaurant-card:hover {
+    border-color: var(--gold);
+}
+.restaurant-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+/* Cuisine tag */
+.cuisine-badge {
+    background-color: rgba(255, 194, 36, 0.2);
+    color: #8a5a00;
+    font-weight: 500;
+}
+[data-bs-theme="dark"] .cuisine-badge {
+    color: var(--gold);
+}
+
+/* Upcoming bookings list */
+.booking-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.booking-item:last-child {
+    border-bottom: none;
+}
