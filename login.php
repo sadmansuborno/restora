@@ -118,6 +118,10 @@ include "includes/theme_toggle.php";
                 <p class="login-subtitle text-center mt-4 mb-0">
                     Don't have an account? <a href="register.php" class="login-link">Register</a> now
                 </p>
+                <!-- Visitors can look at restaurants and menus without an account -->
+                <p class="login-subtitle text-center mt-2 mb-0">
+                    or <a href="restaurants.php" class="login-link">browse restaurants</a> first
+                </p>
 
                 <!-- Demo accounts: clicking one fills in the form (assets/js/login.js) -->
                 <div class="demo-box mt-4">

@@ -2,7 +2,8 @@
 /*
  * restaurant_status.php
  * Handles the admin's Approve / Reject buttons (FR-16), then goes back
- * to the dashboard. POST data: restaurant_id, action ("approved" or "rejected").
+ * to the dashboard. POST data: restaurant_id, action ("approved" or "rejected"),
+ * and optional return_to (go back to admin_restaurants.php instead).
  */
 
 require_once "includes/init.php";
@@ -32,5 +33,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $_SESSION['flash_type'] = $result['success'] ? "success" : "danger";
 }
 
-header("Location: dashboard.php");
+// Go back to the page with the buttons (only our own pages are allowed)
+$returnTo = $_POST['return_to'] ?? "";
+if ($returnTo == "admin_restaurants.php") {
+    header("Location: admin_restaurants.php");
+} else {
+    header("Location: dashboard.php");
+}
 exit;

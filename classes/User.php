@@ -57,12 +57,12 @@ class Customer extends User
 
     public function getMenuLinks()
     {
-        // label => page ("#" = not built yet)
+        // label => page
         return [
             "Home"         => "dashboard.php",
-            "Restaurants"  => "#",
-            "My Bookings"  => "#",
-            "My Orders"    => "#",
+            "Restaurants"  => "restaurants.php",
+            "My Bookings"  => "my_bookings.php",
+            "My Orders"    => "my_orders.php",
         ];
     }
 
@@ -134,10 +134,10 @@ class Manager extends User
     {
         return [
             "Dashboard" => "dashboard.php",
-            "Tables"    => "#",
-            "Menu"      => "#",
-            "Bookings"  => "#",
-            "Orders"    => "#",
+            "Tables"    => "manage_tables.php",
+            "Menu"      => "manage_menu.php",
+            "Bookings"  => "manage_bookings.php",
+            "Orders"    => "manage_orders.php",
         ];
     }
 
@@ -203,8 +203,8 @@ class Admin extends User
     {
         return [
             "Dashboard"   => "dashboard.php",
-            "Restaurants" => "#",
-            "Users"       => "#",
+            "Restaurants" => "admin_restaurants.php",
+            "Users"       => "admin_users.php",
         ];
     }
 

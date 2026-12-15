@@ -65,9 +65,9 @@
                             <p class="small mb-3">
                                 Open <?php echo formatTime($r['opening_time']); ?> &ndash; <?php echo formatTime($r['closing_time']); ?>
                             </p>
-                            <!-- Booking page not built yet -->
-                            <a href="#" class="btn btn-sm btn-brand">Book a table</a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary">View menu</a>
+                            <!-- Both open the restaurant page (restaurant.php) -->
+                            <a href="restaurant.php?id=<?php echo e($r['restaurant_id']); ?>#book" class="btn btn-sm btn-brand">Book a table</a>
+                            <a href="restaurant.php?id=<?php echo e($r['restaurant_id']); ?>#menu" class="btn btn-sm btn-outline-secondary">View menu</a>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -78,7 +78,10 @@
     <!-- ===== RIGHT (narrower): upcoming bookings ===== -->
     <div class="col-lg-4">
         <div class="panel">
-            <h2 class="panel-title">Your upcoming bookings</h2>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="panel-title mb-0">Your upcoming bookings</h2>
+                <a href="my_bookings.php" class="small">See all</a>
+            </div>
 
             <?php if (count($data['bookings']) == 0): ?>
                 <p class="text-muted mb-0">No upcoming bookings yet. Pick a restaurant and book a table!</p>

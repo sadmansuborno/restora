@@ -1,4 +1,4 @@
--- Restora database: 8 tables + sample data.
+-- Restora database: 8 tables from the ER diagram + 1 notifications table + sample data.
 -- Import it in phpMyAdmin (http://localhost/phpmyadmin -> Import).
 -- All sample accounts have the password: 123456
 
@@ -31,6 +31,7 @@ CREATE TABLE restaurants (
     cuisine       VARCHAR(50)  NOT NULL,
     opening_time  TIME NOT NULL,
     closing_time  TIME NOT NULL,
+    slot_length   INT  NOT NULL DEFAULT 60,           -- minutes in one booking slot (FR-12)
     status        ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     FOREIGN KEY (owner_id) REFERENCES users(user_id)
 );
@@ -41,7 +42,8 @@ CREATE TABLE restaurant_tables (
     restaurant_id INT NOT NULL,
     table_number  INT NOT NULL,
     capacity      INT NOT NULL,                       -- how many people can sit
-    FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id)
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id),
+    UNIQUE (restaurant_id, table_number)              -- no two "Table 1" in one restaurant
 );
 
 -- 4. menu_items
@@ -56,6 +58,12 @@ CREATE TABLE menu_items (
 );
 
 -- 5. bookings (UNIQUE rule stops double booking, NFR-5)
+-- How the UNIQUE rule works:
+--   is_active = 1    for pending and confirmed bookings
+--   is_active = NULL for cancelled and rejected bookings
+-- MySQL never counts two NULLs as "the same", so a cancelled booking
+-- does not block the slot, but two active bookings for the same table,
+-- date and slot are refused by the database.
 CREATE TABLE bookings (
     booking_id   INT AUTO_INCREMENT PRIMARY KEY,
     user_id      INT NOT NULL,
@@ -64,12 +72,16 @@ CREATE TABLE bookings (
     time_slot    VARCHAR(20) NOT NULL,                -- e.g. "7:00 PM - 8:00 PM"
     party_size   INT NOT NULL,
     status       ENUM('pending', 'confirmed', 'rejected', 'cancelled') NOT NULL DEFAULT 'pending',
+    is_active    TINYINT(1) NULL DEFAULT 1,           -- 1 = holds the table, NULL = cancelled/rejected
+    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id)  REFERENCES users(user_id),
     FOREIGN KEY (table_id) REFERENCES restaurant_tables(table_id),
-    UNIQUE (table_id, booking_date, time_slot)
+    UNIQUE (table_id, booking_date, time_slot, is_active)
 );
 
 -- 6. orders (booking_id is NULL for takeaway)
+-- UNIQUE booking_id: a booking can have only one pre-order (1 : 0..1).
+-- Takeaway orders all have NULL, and NULLs never clash.
 CREATE TABLE orders (
     order_id      INT AUTO_INCREMENT PRIMARY KEY,
     user_id       INT NOT NULL,
@@ -81,7 +93,8 @@ CREATE TABLE orders (
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id)       REFERENCES users(user_id),
     FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id),
-    FOREIGN KEY (booking_id)    REFERENCES bookings(booking_id)
+    FOREIGN KEY (booking_id)    REFERENCES bookings(booking_id),
+    UNIQUE (booking_id)
 );
 
 -- 7. order_items (unit_price = price at the time of ordering)
@@ -95,15 +108,27 @@ CREATE TABLE order_items (
     FOREIGN KEY (item_id)  REFERENCES menu_items(item_id)
 );
 
--- 8. payments
+-- 8. payments (one per order, 1 : 1)
 CREATE TABLE payments (
-    payment_id INT AUTO_INCREMENT PRIMARY KEY,
-    order_id   INT NOT NULL,
-    method     ENUM('cash', 'bkash') NOT NULL,
-    amount     DECIMAL(10,2) NOT NULL,
-    status     ENUM('unpaid', 'paid') NOT NULL DEFAULT 'unpaid',
-    paid_at    DATETIME NULL,
+    payment_id     INT AUTO_INCREMENT PRIMARY KEY,
+    order_id       INT NOT NULL UNIQUE,
+    method         ENUM('cash', 'bkash') NOT NULL,
+    amount         DECIMAL(10,2) NOT NULL,
+    status         ENUM('unpaid', 'paid') NOT NULL DEFAULT 'unpaid',
+    transaction_id VARCHAR(30) NULL,                  -- bKash TrxID (sandbox), NULL for cash
+    paid_at        DATETIME NULL,
     FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+-- 9. notifications (in-website messages, saved by the Observer classes)
+CREATE TABLE notifications (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,                     -- who should see it
+    message         VARCHAR(255) NOT NULL,
+    link            VARCHAR(100) NOT NULL DEFAULT '', -- page to open, e.g. my_bookings.php
+    is_read         TINYINT(1) NOT NULL DEFAULT 0,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
 
@@ -158,6 +183,11 @@ INSERT INTO order_items (order_id, item_id, quantity, unit_price) VALUES
 (2, 6, 1, 350.00),
 (2, 7, 1, 150.00);
 
-INSERT INTO payments (order_id, method, amount, status, paid_at) VALUES
-(1, 'cash',  980.00, 'unpaid', NULL),
-(2, 'bkash', 500.00, 'paid',   '2026-12-01 14:30:00');
+INSERT INTO payments (order_id, method, amount, status, transaction_id, paid_at) VALUES
+(1, 'cash',  980.00, 'unpaid', NULL,         NULL),
+(2, 'bkash', 500.00, 'paid',   '9BK4XT27QA', '2026-12-01 14:30:00');
+
+-- A few notifications so the bell is not empty
+INSERT INTO notifications (user_id, message, link, is_read) VALUES
+(1, 'Kacchi Bhai confirmed your booking for 20/12/2026, 7:00 PM - 8:00 PM.', 'my_bookings.php', 0),
+(2, 'Rahim Ahmed booked Table 1 at Spice Garden for 24/12/2026, 8:00 PM - 9:00 PM.', 'manage_bookings.php', 0);

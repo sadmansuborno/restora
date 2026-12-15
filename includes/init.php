@@ -18,6 +18,15 @@ require_once __DIR__ . "/../classes/UserFactory.php";
 require_once __DIR__ . "/../classes/AuthFacade.php";
 require_once __DIR__ . "/../classes/DashboardProxy.php";
 require_once __DIR__ . "/../classes/Restaurant.php";
+require_once __DIR__ . "/../classes/RestaurantTable.php";
+require_once __DIR__ . "/../classes/MenuItem.php";
+require_once __DIR__ . "/../classes/Account.php";
+require_once __DIR__ . "/../classes/Notification.php";
+require_once __DIR__ . "/../classes/Observer.php";      // Observer pattern
+require_once __DIR__ . "/../classes/Observers.php";
+require_once __DIR__ . "/../classes/Payment.php";       // Strategy pattern
+require_once __DIR__ . "/../classes/Booking.php";
+require_once __DIR__ . "/../classes/Order.php";
 
 // Makes text safe to print in HTML (stops XSS)
 function e($text)
@@ -41,4 +50,54 @@ function formatTime($time)
 function formatTaka($amount)
 {
     return "৳" . number_format($amount);
+}
+
+// Lets only one role open a page, e.g. requireRole("manager").
+// Returns the logged-in user object.
+function requireRole($role)
+{
+    // Proxy: sends guests to the login page
+    $guard = new DashboardProxy();
+    $user  = $guard->getUser();
+
+    // Logged in, but the wrong role: back to their own dashboard
+    if ($user->getRole() != $role) {
+        $_SESSION['flash'] = "Sorry, that page is only for " . $role . "s.";
+        $_SESSION['flash_type'] = "danger";
+        header("Location: dashboard.php");
+        exit;
+    }
+
+    return $user;
+}
+
+// Saves a one-time message and goes to another page.
+// $result is the ['success' => ..., 'message' => ...] array the classes return.
+function finishWith($result, $page)
+{
+    $_SESSION['flash'] = $result['message'];
+    $_SESSION['flash_type'] = $result['success'] ? "success" : "danger";
+    header("Location: " . $page);
+    exit;
+}
+
+// Bootstrap badge colour for any status word
+function statusBadge($status)
+{
+    if ($status == "approved" || $status == "confirmed" || $status == "completed" || $status == "paid") {
+        return "text-bg-success";      // green
+    }
+    if ($status == "pending" || $status == "unpaid") {
+        return "text-bg-warning";      // yellow
+    }
+    if ($status == "preparing") {
+        return "text-bg-info";         // light blue
+    }
+    if ($status == "ready") {
+        return "text-bg-primary";      // blue
+    }
+    if ($status == "rejected" || $status == "cancelled") {
+        return "text-bg-danger";       // red
+    }
+    return "text-bg-secondary";        // grey
 }

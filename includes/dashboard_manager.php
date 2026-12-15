@@ -54,6 +54,7 @@
                         <th>Cuisine</th>
                         <th>Opening hours</th>
                         <th>Status</th>
+                        <th class="text-end">Manage</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -78,6 +79,11 @@
                                 <?php if ($r['status'] == 'pending'): ?>
                                     <div class="small text-muted">Waiting for admin approval</div>
                                 <?php endif; ?>
+                            </td>
+                            <!-- Set up tables and menu for this restaurant (FR-12, FR-13) -->
+                            <td class="text-end text-nowrap">
+                                <a href="manage_tables.php?restaurant_id=<?php echo e($r['restaurant_id']); ?>" class="btn btn-sm btn-outline-secondary">Tables</a>
+                                <a href="manage_menu.php?restaurant_id=<?php echo e($r['restaurant_id']); ?>" class="btn btn-sm btn-outline-secondary">Menu</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
