@@ -185,14 +185,15 @@ class Order extends Subject
         }
 
         // Strategy: pick the payment method
+        $strategies = [
+            'cash'  => new CashPayment(),
+            'bkash' => new BkashPayment(),
+        ];
         $method = $form['payment_method'] ?? "";
-        if ($method == "cash") {
-            $payment = new PaymentProcessor(new CashPayment());
-        } elseif ($method == "bkash") {
-            $payment = new PaymentProcessor(new BkashPayment());
-        } else {
+        if (!isset($strategies[$method])) {
             return ['success' => false, 'message' => "Please choose how you will pay."];
         }
+        $payment = new PaymentProcessor($strategies[$method]);
 
         // Each payment method checks its own boxes
         $error = $payment->check($form);

@@ -40,7 +40,7 @@ The login page has buttons that fill these in for you.
 | Pattern | Where | What it does |
 | --- | --- | --- |
 | Singleton | `config/Database.php` | One shared database connection |
-| Factory | `classes/UserFactory.php` | Makes a Customer, Manager or Admin object from a database row |
+| Factory Method | `classes/UserFactory.php` | Abstract `UserCreator` with `factoryMethod()`; `CustomerCreator`, `ManagerCreator` and `AdminCreator` each make one kind of user. `UserFactory` keeps a role => creator list (no switch) |
 | Facade | `classes/AuthFacade.php` | One simple call for register, login, logout |
 | Proxy | `classes/DashboardProxy.php` | Checks the login before a protected page opens |
 | Observer | `classes/Observer.php`, `classes/Observers.php` | Booking and Order tell their observers about every change: the customer or manager gets a notification, and a cash payment is marked paid when the order is completed |
@@ -78,7 +78,7 @@ restora/
 │   └── Database.php           -> database connection        [SINGLETON]
 ├── classes/
 │   ├── User.php               -> User + Customer, Manager, Admin classes
-│   ├── UserFactory.php        -> creates the right user object [FACTORY]
+│   ├── UserFactory.php        -> UserCreator + Customer/Manager/AdminCreator [FACTORY METHOD]
 │   ├── AuthFacade.php         -> register / login / logout / current user [FACADE]
 │   ├── DashboardProxy.php     -> blocks protected pages for guests [PROXY]
 │   ├── Observer.php           -> Observer interface + Subject base class [OBSERVER]
